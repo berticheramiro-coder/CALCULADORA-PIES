@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Woodsy Wonders</title>
+    <style>
+        :root {
+            --primary: #5F4E37; /* Café oscuro */
+            --secondary: #A67B5B; /* Café medio */
+            --accent: #ECD1B0; /* Beige claro */
+            --bg: #FDF8F1; /* Crema fondo */
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 { text-align: center; color: var(--primary); text-transform: uppercase; letter-spacing: 2px; }
+        
+        .section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--accent); }
+
+        label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            color: var(--primary);
+        }
+
+        .grid-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--secondary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.8; }
+        button.active { background: var(--primary); outline: 3px solid var(--accent); }
+
+        .result-box {
+            background: var(--primary);
+            color: var(--white);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .result-box span { font-size: 1.5rem; display: block; font-weight: bold; }
+
+        .tab-btn { background: none; color: var(--secondary); border: 2px solid var(--secondary); margin-bottom: 20px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img src="https://img.icons8.com/ios-filled/50/5f4e37/wood-log.png" alt="logo"><br>
+        <strong>WOODSY WONDERS</strong>
+    </div>
+
+    <div class="container">
+        <div style="display: flex; gap: 10px;">
+            <button class="tab-btn" onclick="showTab('calc')">Calculadora</button>
+            <button class="tab-btn" onclick="showTab('maderas')">Maderas</button>
+        </div>
+
+        <div id="tab-calc">
+            <div class="section">
+                <label>Largo (cm)</label>
+                <input type="number" id="largo" placeholder="0" oninput="calcular()">
+                <label>Ancho (cm)</label>
+                <input type="number" id="ancho" placeholder="0" oninput="calcular()">
+                <label>Espesor (cm)</label>
+                <input type="number" id="espesor" placeholder="0" oninput="calcular()">
+            </div>
+
+            <div class="section">
+                <label>Seleccionar Madera</label>
+                <select id="select-madera" onchange="calcular()"></select>
+                <p>Pies Totales: <strong id="pies-totales">0.00</strong></p>
+                <p>Costo Base Madera: <strong id="costo-base">$0.00</strong></p>
+            </div>
+
+            <div class="section">
+                <label>1. Multiplicador (Mano de Obra/Gasto)</label>
+                <div class="grid-buttons">
+                    <button class="btn-mult" onclick="setMult(2, this)">x2</button>
+                    <button class="btn-mult" onclick="setMult(3, this)">x3</button>
+                    <button class="btn-mult" onclick="setMult(4, this)">x4</button>
+                </div>
+
+                <label>2. Margen de Utilidad</label>
+                <div class="grid-buttons">
+                    <button class="btn-margen" onclick="setMargen(1.1, this)">+10%</button>
+                    <button class="btn-margen" onclick="setMargen(1.2, this)">+20%</button>
+                    <button class="btn-margen" onclick="setMargen(1.3, this)">+30%</button>
+                </div>
+
+                <label>3. Descuento Final</label>
+                <select id="desc-final" onchange="calcular()">
+                    <option value="1">Sin Descuento</option>
+                    <option value="0.95">5% Descuento</option>
+                    <option value="0.90">10% Descuento</option>
+                    <option value="0.85">15% Descuento</option>
+                </select>
+            </div>
+
+            <div class="result-box">
+                PRECIO DE VENTA FINAL
+                <span id="precio-final">$ 0.00</span>
+            </div>
+        </div>
+
+        <div id="tab-maderas" class="hidden">
+            <h2>Gestión de Maderas</h2>
+            <div id="lista-maderas"></div>
+            <hr>
+            <label>Nueva Madera</label>
+            <input type="text" id="nueva-madera" placeholder="Nombre (ej: Roble)">
+            <label>Precio por Pie</label>
+            <input type="number" id="nuevo-precio" placeholder="Precio">
+            <button style="width: 100%;" onclick="agregarMadera()">Agregar Madera</button>
+        </div>
+    </div>
+
+    <script>
+        // Datos iniciales
+        let maderas = JSON.parse(localStorage.getItem('maderas')) || [
+            {nombre: "Pino", precio: 100},
+            {nombre: "Cedro", precio: 250},
+            {nombre: "Paraíso", precio: 180}
+        ];
+
+        let multiplicador = 1;
+        let margen = 1;
+
+        function showTab(tab) {
+            document.getElementById('tab-calc').classList.toggle('hidden', tab !== 'calc');
+            document.getElementById('tab-maderas').classList.toggle('hidden', tab !== 'maderas');
+            actualizarSelect();
+        }
+
+        function actualizarSelect() {
+            const select = document.getElementById('select-madera');
+            select.innerHTML = maderas.map((m, i) => `<option value="${m.precio}">${m.nombre} ($${m.precio})</option>`).join('');
+            
+            const lista = document.getElementById('lista-maderas');
+            lista.innerHTML = maderas.map((m, i) => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    ${m.nombre} - $${m.precio} 
+                    <button onclick="eliminarMadera(${i})" style="background:red; padding:2px 8px;">X</button>
+                </div>
+            `).join('');
+        }
+
+        function agregarMadera() {
+            const nombre = document.getElementById('nueva-madera').value;
+            const precio = parseFloat(document.getElementById('nuevo-precio').value);
+            if(nombre && precio) {
+                maderas.push({nombre, precio});
+                localStorage.setItem('maderas', JSON.stringify(maderas));
+                actualizarSelect();
+                alert("Madera agregada");
+            }
+        }
+
+        function eliminarMadera(index) {
+            maderas.splice(index, 1);
+            localStorage.setItem('maderas', JSON.stringify(maderas));
+            actualizarSelect();
+        }
+
+        function setMult(val, btn) {
+            multiplicador = val;
+            document.querySelectorAll('.btn-mult').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            calcular();
+        }
+
+        function setMargen(val, btn) {
+            margen = val;
+            document.querySelectorAll('.btn-margen').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            calcular();
+        }
+
+        function calcular() {
+            const L = parseFloat(document.getElementById('largo').value) || 0;
+            const A = parseFloat(document.getElementById('ancho').value) || 0;
+            const E = parseFloat(document.getElementById('espesor').value) || 0;
+            const precioMadera = parseFloat(document.getElementById('select-madera').value) || 0;
+            const desc = parseFloat(document.getElementById('desc-final').value) || 1;
+
+            const pies = (L * A * E) / 2360;
+            const costoBase = pies * precioMadera;
+            
+            // Lógica de cascada: Costo -> Multiplicador -> Margen -> Descuento
+            const subtotal = costoBase * multiplicador;
+            const conMargen = subtotal * margen;
+            const final = conMargen * desc;
+
+            document.getElementById('pies-totales').innerText = pies.toFixed(2);
+            document.getElementById('costo-base').innerText = "$ " + costoBase.toLocaleString();
+            document.getElementById('precio-final').innerText = "$ " + final.toLocaleString(undefined, {minimumFractionDigits: 2});
+        }
+
+        // Iniciar
+        actualizarSelect();
+    </script>
+</body>
+</html>
