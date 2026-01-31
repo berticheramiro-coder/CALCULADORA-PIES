@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora Woodsy Wonders</title>
+    <title>Calculadora - Carpintería Ramaca</title>
     <style>
         :root {
-            --primary: #5F4E37; /* Café oscuro */
-            --secondary: #A67B5B; /* Café medio */
-            --accent: #ECD1B0; /* Beige claro */
-            --bg: #FDF8F1; /* Crema fondo */
-            --white: #FFFFFF;
+            --primary: #4a3728; /* Café profundo */
+            --secondary: #8c6a51; /* Café madera */
+            --accent: #d9b99b; /* Beige vetas */
+            --bg: #fdfaf6; /* Fondo crema suave */
+            --white: #ffffff;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg);
             color: var(--primary);
             margin: 0;
@@ -28,162 +28,191 @@
             max-width: 500px;
             width: 100%;
             background: var(--white);
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(74, 55, 40, 0.12);
+            border: 1px solid var(--accent);
         }
 
-        h1, h2 { text-align: center; color: var(--primary); text-transform: uppercase; letter-spacing: 2px; }
-        
-        .section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--accent); }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
 
-        label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; }
+        header h1 {
+            margin: 10px 0 5px 0;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            font-weight: 800;
+        }
+
+        header p {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            margin: 0;
+            text-transform: uppercase;
+        }
+        
+        .section { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #f0e6da; }
+
+        label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.85rem; color: var(--secondary); }
 
         input, select {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             margin-bottom: 15px;
-            border: 2px solid var(--accent);
-            border-radius: 8px;
+            border: 1.5px solid var(--accent);
+            border-radius: 10px;
             box-sizing: border-box;
             font-size: 1rem;
             color: var(--primary);
+            background-color: #fff;
         }
 
         .grid-buttons {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 15px;
         }
 
-        button {
+        .btn-action {
             padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: var(--secondary);
-            color: white;
+            border: 2px solid var(--accent);
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--primary);
             font-weight: bold;
             cursor: pointer;
-            transition: 0.3s;
+            transition: all 0.2s;
         }
 
-        button:hover { opacity: 0.8; }
-        button.active { background: var(--primary); outline: 3px solid var(--accent); }
+        .btn-action.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
 
         .result-box {
             background: var(--primary);
             color: var(--white);
-            padding: 20px;
-            border-radius: 10px;
+            padding: 25px;
+            border-radius: 15px;
             text-align: center;
-            margin-top: 10px;
+            margin-top: 20px;
         }
 
-        .result-box span { font-size: 1.5rem; display: block; font-weight: bold; }
+        .result-box small { font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; }
+        .result-box span { font-size: 2rem; display: block; font-weight: bold; margin-top: 5px; }
 
-        .tab-btn { background: none; color: var(--secondary); border: 2px solid var(--secondary); margin-bottom: 20px; }
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 25px; width: 100%; }
+        .nav-tabs button { flex: 1; padding: 10px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
+        .tab-active { background: var(--accent); color: var(--primary); }
+        .tab-inactive { background: #eee; color: #999; }
+
         .hidden { display: none; }
+        .summary-text { font-size: 0.9rem; margin: 5px 0; display: flex; justify-content: space-between; }
     </style>
 </head>
 <body>
 
-    <div style="text-align: center; margin-bottom: 20px;">
-        <img src="https://img.icons8.com/ios-filled/50/5f4e37/wood-log.png" alt="logo"><br>
-        <strong>WOODSY WONDERS</strong>
-    </div>
-
     <div class="container">
-        <div style="display: flex; gap: 10px;">
-            <button class="tab-btn" onclick="showTab('calc')">Calculadora</button>
-            <button class="tab-btn" onclick="showTab('maderas')">Maderas</button>
+        <header>
+            <div style="font-size: 2rem;">🪚</div>
+            <h1>CARPINTERIA RAMACA</h1>
+            <p>Calculadora de Presupuestos</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button id="btn-tab-calc" class="tab-active" onclick="showTab('calc')">Calculadora</button>
+            <button id="btn-tab-maderas" class="tab-inactive" onclick="showTab('maderas')">Maderas</button>
         </div>
 
         <div id="tab-calc">
             <div class="section">
-                <label>Largo (cm)</label>
-                <input type="number" id="largo" placeholder="0" oninput="calcular()">
-                <label>Ancho (cm)</label>
-                <input type="number" id="ancho" placeholder="0" oninput="calcular()">
-                <label>Espesor (cm)</label>
-                <input type="number" id="espesor" placeholder="0" oninput="calcular()">
+                <label>DIMENSIONES (CM)</label>
+                <input type="number" id="largo" placeholder="Largo en cm" oninput="calcular()">
+                <input type="number" id="ancho" placeholder="Ancho en cm" oninput="calcular()">
+                <input type="number" id="espesor" placeholder="Espesor en cm" oninput="calcular()">
             </div>
 
             <div class="section">
-                <label>Seleccionar Madera</label>
+                <label>MADERA</label>
                 <select id="select-madera" onchange="calcular()"></select>
-                <p>Pies Totales: <strong id="pies-totales">0.00</strong></p>
-                <p>Costo Base Madera: <strong id="costo-base">$0.00</strong></p>
+                <div class="summary-text">Pies Totales: <span id="pies-totales">0.00</span></div>
+                <div class="summary-text">Costo Madera: <span id="costo-base">$0.00</span></div>
             </div>
 
             <div class="section">
-                <label>1. Multiplicador (Mano de Obra/Gasto)</label>
+                <label>1. MULTIPLICADOR</label>
                 <div class="grid-buttons">
-                    <button class="btn-mult" onclick="setMult(2, this)">x2</button>
-                    <button class="btn-mult" onclick="setMult(3, this)">x3</button>
-                    <button class="btn-mult" onclick="setMult(4, this)">x4</button>
+                    <button class="btn-action btn-mult" onclick="setMult(2, this)">x2</button>
+                    <button class="btn-action btn-mult" onclick="setMult(3, this)">x3</button>
+                    <button class="btn-action btn-mult" onclick="setMult(4, this)">x4</button>
                 </div>
 
-                <label>2. Margen de Utilidad</label>
+                <label>2. MARGEN EXTRA (%)</label>
                 <div class="grid-buttons">
-                    <button class="btn-margen" onclick="setMargen(1.1, this)">+10%</button>
-                    <button class="btn-margen" onclick="setMargen(1.2, this)">+20%</button>
-                    <button class="btn-margen" onclick="setMargen(1.3, this)">+30%</button>
+                    <button class="btn-action btn-margen" onclick="setMargen(1.1, this)">+10%</button>
+                    <button class="btn-action btn-margen" onclick="setMargen(1.2, this)">+20%</button>
+                    <button class="btn-action btn-margen" onclick="setMargen(1.3, this)">+30%</button>
                 </div>
 
-                <label>3. Descuento Final</label>
+                <label>3. DESCUENTO DE CORTESÍA</label>
                 <select id="desc-final" onchange="calcular()">
-                    <option value="1">Sin Descuento</option>
+                    <option value="1">Sin Descuento (0%)</option>
                     <option value="0.95">5% Descuento</option>
                     <option value="0.90">10% Descuento</option>
-                    <option value="0.85">15% Descuento</option>
                 </select>
             </div>
 
             <div class="result-box">
-                PRECIO DE VENTA FINAL
+                <small>Precio de Venta Sugerido</small>
                 <span id="precio-final">$ 0.00</span>
             </div>
         </div>
 
         <div id="tab-maderas" class="hidden">
-            <h2>Gestión de Maderas</h2>
+            <label>Nombre de la Madera</label>
+            <input type="text" id="nueva-madera" placeholder="Ej: Roble, Viraró...">
+            <label>Precio por Pie ($)</label>
+            <input type="number" id="nuevo-precio" placeholder="0.00">
+            <button class="btn-action active" style="width: 100%; margin-bottom: 20px;" onclick="agregarMadera()">Guardar Madera</button>
+            
+            <label>Maderas Registradas</label>
             <div id="lista-maderas"></div>
-            <hr>
-            <label>Nueva Madera</label>
-            <input type="text" id="nueva-madera" placeholder="Nombre (ej: Roble)">
-            <label>Precio por Pie</label>
-            <input type="number" id="nuevo-precio" placeholder="Precio">
-            <button style="width: 100%;" onclick="agregarMadera()">Agregar Madera</button>
         </div>
     </div>
 
     <script>
-        // Datos iniciales
-        let maderas = JSON.parse(localStorage.getItem('maderas')) || [
-            {nombre: "Pino", precio: 100},
-            {nombre: "Cedro", precio: 250},
-            {nombre: "Paraíso", precio: 180}
+        let maderas = JSON.parse(localStorage.getItem('maderas_ramaca')) || [
+            {nombre: "Pino", precio: 1000},
+            {nombre: "Cedro", precio: 3500},
+            {nombre: "Eucalipto", precio: 1500}
         ];
 
         let multiplicador = 1;
         let margen = 1;
 
         function showTab(tab) {
-            document.getElementById('tab-calc').classList.toggle('hidden', tab !== 'calc');
-            document.getElementById('tab-maderas').classList.toggle('hidden', tab !== 'maderas');
+            const isCalc = tab === 'calc';
+            document.getElementById('tab-calc').classList.toggle('hidden', !isCalc);
+            document.getElementById('tab-maderas').classList.toggle('hidden', isCalc);
+            
+            document.getElementById('btn-tab-calc').className = isCalc ? 'tab-active' : 'tab-inactive';
+            document.getElementById('btn-tab-maderas').className = isCalc ? 'tab-inactive' : 'tab-active';
             actualizarSelect();
         }
 
         function actualizarSelect() {
             const select = document.getElementById('select-madera');
-            select.innerHTML = maderas.map((m, i) => `<option value="${m.precio}">${m.nombre} ($${m.precio})</option>`).join('');
+            select.innerHTML = maderas.map(m => `<option value="${m.precio}">${m.nombre} ($${m.precio}/pie)</option>`).join('');
             
             const lista = document.getElementById('lista-maderas');
             lista.innerHTML = maderas.map((m, i) => `
-                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                    ${m.nombre} - $${m.precio} 
-                    <button onclick="eliminarMadera(${i})" style="background:red; padding:2px 8px;">X</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #eee; border-radius:8px; margin-bottom:5px;">
+                    <span><strong>${m.nombre}</strong>: $${m.precio}</span>
+                    <button onclick="eliminarMadera(${i})" style="background:#ffeded; color:red; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">Borrar</button>
                 </div>
             `).join('');
         }
@@ -193,16 +222,19 @@
             const precio = parseFloat(document.getElementById('nuevo-precio').value);
             if(nombre && precio) {
                 maderas.push({nombre, precio});
-                localStorage.setItem('maderas', JSON.stringify(maderas));
+                localStorage.setItem('maderas_ramaca', JSON.stringify(maderas));
+                document.getElementById('nueva-madera').value = '';
+                document.getElementById('nuevo-precio').value = '';
                 actualizarSelect();
-                alert("Madera agregada");
             }
         }
 
         function eliminarMadera(index) {
-            maderas.splice(index, 1);
-            localStorage.setItem('maderas', JSON.stringify(maderas));
-            actualizarSelect();
+            if(confirm("¿Eliminar esta madera?")) {
+                maderas.splice(index, 1);
+                localStorage.setItem('maderas_ramaca', JSON.stringify(maderas));
+                actualizarSelect();
+            }
         }
 
         function setMult(val, btn) {
@@ -229,17 +261,17 @@
             const pies = (L * A * E) / 2360;
             const costoBase = pies * precioMadera;
             
-            // Lógica de cascada: Costo -> Multiplicador -> Margen -> Descuento
-            const subtotal = costoBase * multiplicador;
-            const conMargen = subtotal * margen;
-            const final = conMargen * desc;
+            // Lógica: (Costo x Multiplicador) -> Aplicar Margen -> Aplicar Descuento
+            const trasMultiplicar = costoBase * multiplicador;
+            const trasMargen = trasMultiplicar * margen;
+            const totalFinal = trasMargen * desc;
 
             document.getElementById('pies-totales').innerText = pies.toFixed(2);
-            document.getElementById('costo-base').innerText = "$ " + costoBase.toLocaleString();
-            document.getElementById('precio-final').innerText = "$ " + final.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('costo-base').innerText = "$ " + costoBase.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('precio-final').innerText = "$ " + totalFinal.toLocaleString(undefined, {maximumFractionDigits: 0});
         }
 
-        // Iniciar
+        // Iniciar la app
         actualizarSelect();
     </script>
 </body>
